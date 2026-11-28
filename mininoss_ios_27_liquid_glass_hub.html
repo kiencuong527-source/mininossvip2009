@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mininoss (远见卓识) — iOS 27 Liquid Glass Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for crisp functional QR generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Obsidian Liquid (High-Legibility Dark Mode) */
+      --bg-base: #040908;
+      --text-primary: #f8fafc;
+      --text-secondary: rgba(241, 245, 249, 0.85);
+      --text-muted: rgba(203, 213, 225, 0.68);
+      --glass-bg: rgba(13, 23, 20, 0.58);
+      --glass-bg-elevated: rgba(18, 30, 27, 0.88);
+      --glass-bg-hover: rgba(24, 41, 37, 0.78);
+      --glass-border-top: rgba(255, 255, 255, 0.42);
+      --glass-border-side: rgba(255, 255, 255, 0.16);
+      --glass-border-bottom: rgba(255, 255, 255, 0.07);
+      --glass-shadow:
+        0 24px 52px -14px rgba(0, 0, 0, 0.82),
+        0 8px 20px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.34),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.48);
+      --glass-shadow-hover:
+        0 34px 68px -14px rgba(0, 0, 0, 0.9),
+        0 14px 28px -8px rgba(16, 185, 129, 0.24),
+        inset 0 2px 2px rgba(255, 255, 255, 0.52),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.42);
+      --island-bg: rgba(9, 16, 14, 0.92);
+      --input-bg: rgba(255, 255, 255, 0.08);
+      --accent-1: #34d399;
+      --accent-2: #38bdf8;
+      --accent-3: #a7f3d0;
+      --cursor-x: 50vw;
+      --cursor-y: 35vh;
+    }
+
+    body.crystal-day {
+      /* Crystal Daylight (High-Legibility Light Mode) */
+      --bg-base: #eaf4f0;
+      --text-primary: #0f172a;
+      --text-secondary: rgba(30, 41, 59, 0.88);
+      --text-muted: rgba(71, 85, 105, 0.76);
+      --glass-bg: rgba(255, 255, 255, 0.68);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.92);
+      --glass-bg-hover: rgba(255, 255, 255, 0.88);
+      --glass-border-top: rgba(255, 255, 255, 0.98);
+      --glass-border-side: rgba(255, 255, 255, 0.8);
+      --glass-border-bottom: rgba(15, 23, 42, 0.13);
+      --glass-shadow:
+        0 20px 44px -12px rgba(15, 23, 42, 0.14),
+        0 8px 20px -6px rgba(14, 116, 144, 0.1),
+        inset 0 2px 2px rgba(255, 255, 255, 0.96),
+        inset 0 -2px 8px rgba(148, 163, 184, 0.18);
+      --glass-shadow-hover:
+        0 30px 60px -12px rgba(15, 23, 42, 0.22),
+        0 14px 28px -6px rgba(16, 185, 129, 0.2),
+        inset 0 2px 2.5px rgba(255, 255, 255, 1),
+        inset 0 -2px 8px rgba(148, 163, 184, 0.14);
+      --island-bg: rgba(255, 255, 255, 0.94);
+      --input-bg: rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s ease;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* GPU-Accelerated Liquid Water & Caustics Canvas */
+    #liquid-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transform: translateZ(0);
+    }
+
+    /* GPU-Composited Mouse-Following Optical Light Beam */
+    #mouse-light-beam {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 680px;
+      height: 680px;
+      margin-left: -340px;
+      margin-top: -340px;
+      border-radius: 50%;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(
+          circle at center,
+          color-mix(in srgb, var(--accent-1) 24%, transparent) 0%,
+          color-mix(in srgb, var(--accent-2) 11%, transparent) 42%,
+          transparent 72%
+        );
+      will-change: transform;
+      transform: translate3d(var(--cursor-x), var(--cursor-y), 0);
+    }
+
+    /* Subtle Water Refraction Frost Layer (Optimized blur radius for 60fps) */
+    .optical-frost-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      transform: translateZ(0);
+    }
+
+    .perspective-stage {
+      perspective: 1400px;
+    }
+
+    /* Core iOS 27 Liquid Glass Surface */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border-top: 1.5px solid var(--glass-border-top);
+      border-left: 1px solid var(--glass-border-side);
+      border-right: 1px solid var(--glass-border-side);
+      border-bottom: 1px solid var(--glass-border-bottom);
+      box-shadow: var(--glass-shadow);
+      transform-style: preserve-3d;
+      contain: layout style;
+      transition:
+        transform 0.38s cubic-bezier(0.23, 1, 0.32, 1),
+        background-color 0.3s ease,
+        box-shadow 0.38s cubic-bezier(0.23, 1, 0.32, 1),
+        border-color 0.3s ease;
+      overflow: hidden;
+    }
+
+    .liquid-glass-modal {
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(32px) saturate(185%);
+      -webkit-backdrop-filter: blur(32px) saturate(185%);
+      border-top: 1.5px solid var(--glass-border-top);
+      border-left: 1px solid var(--glass-border-side);
+      border-right: 1px solid var(--glass-border-side);
+      border-bottom: 1px solid var(--glass-border-bottom);
+      box-shadow:
+        0 32px 72px -14px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.38);
+    }
+
+    /* Cursor-Tracking Specular Glare Inside Glass */
+    .liquid-glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        380px circle at var(--mouse-x, 50%) var(--mouse-y, 20%),
+        rgba(255, 255, 255, 0.26),
+        color-mix(in srgb, var(--accent-1) 14%, transparent) 38%,
+        transparent 72%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .liquid-glass:hover::before {
+      opacity: 1;
+    }
+
+    /* Iridescent Liquid Rim */
+    .liquid-glass::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.5) 0%,
+        color-mix(in srgb, var(--accent-1) 28%, transparent) 35%,
+        rgba(255, 255, 255, 0.03) 65%,
+        color-mix(in srgb, var(--accent-2) 34%, transparent) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .liquid-card {
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .liquid-card:hover {
+      background: var(--glass-bg-hover);
+      box-shadow: var(--glass-shadow-hover);
+      transform:
+        translate3d(0, -6px, 0)
+        scale(1.015)
+        rotateX(var(--tilt-x, 0deg))
+        rotateY(var(--tilt-y, 0deg));
+    }
+
+    .liquid-card:active {
+      transform: translate3d(0, 1px, 0) scale(0.984);
+      transition-duration: 0.12s;
+    }
+
+    /* Organic Liquid Morphing Ring for Avatar */
+    @keyframes liquidMorph {
+      0%, 100% {
+        border-radius: 38% 62% 55% 45% / 44% 38% 62% 56%;
+        transform: rotate(0deg) scale(1.06);
+      }
+      33% {
+        border-radius: 56% 44% 38% 62% / 58% 52% 48% 42%;
+        transform: rotate(120deg) scale(1.1);
+      }
+      66% {
+        border-radius: 44% 56% 62% 38% / 38% 60% 40% 62%;
+        transform: rotate(240deg) scale(1.07);
+      }
+    }
+
+    @keyframes gentleHoverFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -6px, 0); }
+    }
+
+    .avatar-float {
+      animation: gentleHoverFloat 4.8s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .avatar-morph-halo {
+      background: conic-gradient(from 0deg, var(--accent-1), var(--accent-2), var(--accent-3), var(--accent-1));
+      animation: liquidMorph 10s linear infinite;
+      filter: blur(10px);
+      will-change: transform, border-radius;
+    }
+
+    .avatar-morph-ring {
+      background: linear-gradient(135deg, rgba(255,255,255,0.9), var(--accent-1), var(--accent-2));
+      border-radius: 36%;
+      box-shadow: 0 20px 42px -8px rgba(16, 185, 129, 0.42), inset 0 1.5px 2px rgba(255,255,255,0.95);
+    }
+
+    .avatar-inner-frame {
+      border-radius: 33%;
+    }
+
+    /* Liquid Ripple on Click */
+    @keyframes rippleSpread {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.6; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+    }
+
+    .liquid-ripple {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      animation: rippleSpread 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 3;
+    }
+
+    @keyframes shakeHorizontal {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .animate-shake {
+      animation: shakeHorizontal 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Dynamic Island Toast */
+    #dynamic-island {
+      background: var(--island-bg);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 20px 44px -8px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.32);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease;
+    }
+
+    .pill-btn {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .pill-btn:hover {
+      transform: translateY(-1px);
+    }
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-input {
+      background: var(--input-bg);
+      border: 1px solid var(--glass-border-side);
+      color: var(--text-primary);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-input:focus {
+      outline: none;
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.2);
+    }
+
+    #qrcode-container img,
+    #qrcode-container canvas {
+      border-radius: 16px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .avatar-float, .avatar-morph-halo { animation: none; }
+      #mouse-light-beam { display: none; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-200">
+  <!-- Fullscreen Liquid Water & Caustics Canvas -->
+  <canvas id="liquid-canvas"></canvas>
+  <!-- GPU-Accelerated Mouse-Following Liquid Light Beam -->
+  <div id="mouse-light-beam"></div>
+  <!-- Optical Glass Frost Layer -->
+  <div class="optical-frost-layer"></div>
+
+  <!-- Dynamic Island Notification Pill -->
+  <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex justify-center w-full px-4">
+    <div id="dynamic-island" class="pointer-events-auto flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full opacity-0 -translate-y-6 scale-90">
+      <span id="island-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <span id="island-text" class="text-xs sm:text-sm font-semibold tracking-tight whitespace-nowrap">Sẵn sàng</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between px-4 sm:px-7 lg:px-10 pt-5 pb-16 max-w-[1280px] mx-auto perspective-stage">
+    <div>
+      <!-- Top Floating Liquid Control Bar -->
+      <header class="w-full flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-2.5">
+          <!-- Liquid Palette Switcher -->
+          <div class="liquid-glass rounded-full p-1.5 flex items-center gap-1.5" title="Đổi sắc thái dòng chảy nước lỏng">
+            <button onclick="setPalette('sage')" data-palette="sage" class="palette-dot pill-btn w-6 h-6 rounded-full bg-gradient-to-tr from-emerald-500 via-teal-300 to-lime-200 ring-2 ring-white/80" aria-label="Mininoss Sage"></button>
+            <button onclick="setPalette('aurora')" data-palette="aurora" class="palette-dot pill-btn w-6 h-6 rounded-full bg-gradient-to-tr from-sky-400 via-cyan-300 to-indigo-400" aria-label="Aurora Cyan"></button>
+            <button onclick="setPalette('sunset')" data-palette="sunset" class="palette-dot pill-btn w-6 h-6 rounded-full bg-gradient-to-tr from-rose-400 via-amber-300 to-orange-400" aria-label="Sunset Plasma"></button>
+            <button onclick="setPalette('violet')" data-palette="violet" class="palette-dot pill-btn w-6 h-6 rounded-full bg-gradient-to-tr from-violet-500 via-fuchsia-400 to-indigo-300" aria-label="Royal Violet"></button>
+          </div>
+
+          <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass text-[11px] font-semibold" style="color: var(--text-secondary)">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="fps-indicator">Liquid Engine 60 FPS</span>
+          </span>
+        </div>
+
+        <!-- Right Controls: Theme Toggle, QR Share, Admin Lock/Relock -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleThemeMode()" class="liquid-glass pill-btn rounded-full p-2.5 flex items-center justify-center" title="Chuyển chế độ Tối / Sáng">
+            <span id="theme-icon-wrap" class="w-4 h-4 flex items-center justify-center"></span>
+          </button>
+
+          <button onclick="openQrModal()" class="liquid-glass pill-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-xs font-semibold" title="Tạo mã QR chia sẻ">
+            <span class="w-4 h-4 flex items-center justify-center" data-svg-icon="qr"></span>
+            <span class="hidden sm:inline">Mã QR</span>
+          </button>
+
+          <!-- Instant Lock Button (Shown when Admin is unlocked) -->
+          <button
+            onclick="lockAdminMode()"
+            id="quick-lock-btn"
+            class="hidden pill-btn rounded-full px-3.5 py-2 flex items-center gap-1.5 text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 shadow-lg"
+            title="Khóa lại chế độ quản trị ngay khi không dùng"
+          >
+            <span class="w-3.5 h-3.5 flex items-center justify-center" data-svg-icon="lock"></span>
+            <span>Khóa lại</span>
+          </button>
+
+          <!-- Password Protected Admin / Edit Button -->
+          <button onclick="handleAdminButtonClick()" id="admin-btn" class="liquid-glass pill-btn rounded-full px-4 py-2 flex items-center gap-1.5 text-xs font-semibold border-emerald-400/40">
+            <span id="admin-btn-icon" class="w-4 h-4 flex items-center justify-center text-emerald-400"></span>
+            <span id="admin-btn-label">Quản trị / Sửa thông tin</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ADMIN WORKSPACE PANEL -->
+      <section id="admin-panel" class="hidden w-full mb-5 liquid-glass rounded-[30px] p-5 border-emerald-400/50">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-white/15">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/20 border border-emerald-400/35 flex items-center justify-center text-emerald-400 shrink-0">
+              <span class="w-5 h-5" data-svg-icon="shield"></span>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-sm sm:text-base font-extrabold">Bảng Quản Trị Mininoss (远见卓识)</h2>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">UNLOCKED</span>
+              </div>
+              <p class="text-xs" style="color: var(--text-secondary)">Chỉnh sửa hồ sơ, gắn link, đổi icon hoặc khóa lại ngay sau khi thao tác xong.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="resetDefaultData()" class="pill-btn px-3 py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold">
+              Khôi phục mặc định
+            </button>
+            <button onclick="lockAdminMode()" class="pill-btn px-4 py-2 rounded-2xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5" data-svg-icon="lock"></span>
+              <span>Khóa lại</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button onclick="openProfileModal()" class="pill-btn p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="w-5 h-5 text-emerald-400" data-svg-icon="user"></span>
+            <span class="text-xs font-semibold">Sửa Hồ Sơ</span>
+          </button>
+          <button onclick="openLinkModal()" class="pill-btn p-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="w-5 h-5 text-emerald-300" data-svg-icon="plus"></span>
+            <span class="text-xs font-semibold">Thêm Link Mới</span>
+          </button>
+          <button onclick="exportJsonConfig()" class="pill-btn p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="w-5 h-5 text-sky-400" data-svg-icon="download"></span>
+            <span class="text-xs font-semibold">Xuất JSON</span>
+          </button>
+          <button onclick="triggerImportJson()" class="pill-btn p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 flex flex-col items-center justify-center gap-1.5 text-center">
+            <span class="w-5 h-5 text-amber-400" data-svg-icon="upload"></span>
+            <span class="text-xs font-semibold">Nhập JSON</span>
+          </button>
+        </div>
+        <input type="file" id="json-file-input" accept=".json" class="hidden" onchange="handleJsonFileUpload(event)" />
+      </section>
+
+      <!-- WIDE SPLIT SHOWCASE -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT COLUMN: Profile Hero + Switchable Music Player + Live Clock -->
+        <aside class="lg:col-span-4 space-y-4">
+          <!-- PROFILE HERO CARD -->
+          <section class="w-full liquid-glass rounded-[34px] p-5 sm:p-6 relative">
+            <div class="flex flex-col items-center text-center relative z-10">
+              <!-- Pinned Status Pill -->
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 mb-4 max-w-full">
+                <span class="relative flex h-2 w-2 shrink-0">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span id="profile-status" class="text-[11px] font-semibold tracking-wide truncate" style="color: var(--text-secondary)">
+                  Thái Nguyên • Creative & Digital Hub
+                </span>
+              </div>
+
+              <!-- Organic Liquid Morphing Avatar Ring -->
+              <div onclick="toggleAvatarFraming()" class="avatar-float relative w-28 h-28 sm:w-32 sm:h-32 mb-4 flex items-center justify-center cursor-pointer group" title="Chạm để đổi góc nhìn Chân dung / Toàn thân">
+                <div class="avatar-morph-halo absolute inset-0 opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                <div class="avatar-morph-ring relative w-full h-full p-[3.5px] transition-transform duration-500 group-hover:scale-[1.04]">
+                  <div id="avatar-container" class="avatar-inner-frame w-full h-full overflow-hidden bg-emerald-950/50 backdrop-blur-md relative flex items-center justify-center">
+                    <img
+                      id="profile-avatar-img"
+                      src="animation.jpg"
+                      alt="Mininoss Avatar"
+                      class="w-full h-full object-cover transition-all duration-500"
+                      style="object-position: center 18%;"
+                      onerror="handleAvatarError()"
+                    />
+                    <!-- Crisp Chibi SVG Fallback -->
+                    <div id="avatar-svg-fallback" class="hidden w-full h-full flex items-center justify-center bg-gradient-to-b from-emerald-100 via-teal-50 to-amber-50">
+                      <svg viewBox="0 0 200 200" class="w-full h-full">
+                        <defs>
+                          <linearGradient id="bgSky" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#a7f3d0"/>
+                            <stop offset="100%" stop-color="#bae6fd"/>
+                          </linearGradient>
+                        </defs>
+                        <rect width="200" height="200" fill="url(#bgSky)"/>
+                        <circle cx="38" cy="44" r="18" fill="#ffffff" opacity="0.45"/>
+                        <circle cx="164" cy="52" r="22" fill="#fde68a" opacity="0.5"/>
+                        <path d="M58 190 C60 152, 140 152, 142 190 Z" fill="#ffffff" stroke="#334155" stroke-width="3"/>
+                        <polygon points="100,152 93,164 100,188 107,164" fill="#475569"/>
+                        <rect x="90" y="132" width="20" height="22" rx="8" fill="#fde2d2"/>
+                        <rect x="54" y="54" width="92" height="86" rx="42" fill="#fde2d2" stroke="#334155" stroke-width="3"/>
+                        <path d="M50 92 C48 42, 152 42, 150 92 C144 74, 134 78, 126 70 C116 80, 106 72, 100 78 C90 70, 80 80, 72 70 C62 78, 54 74, 50 92 Z" fill="#27272a" stroke="#18181b" stroke-width="2.5"/>
+                        <rect x="64" y="88" width="30" height="22" rx="7" fill="#ffffff" fill-opacity="0.35" stroke="#1e293b" stroke-width="3.5"/>
+                        <rect x="106" y="88" width="30" height="22" rx="7" fill="#ffffff" fill-opacity="0.35" stroke="#1e293b" stroke-width="3.5"/>
+                        <line x1="94" y1="98" x2="106" y2="98" stroke="#1e293b" stroke-width="3.5"/>
+                        <circle cx="79" cy="99" r="4.5" fill="#1e293b"/>
+                        <circle cx="121" cy="99" r="4.5" fill="#1e293b"/>
+                        <circle cx="80.5" cy="97.5" r="1.5" fill="#ffffff"/>
+                        <circle cx="122.5" cy="97.5" r="1.5" fill="#ffffff"/>
+                        <path d="M93 121 Q100 127 107 121" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <span id="avatar-frame-badge" class="absolute -bottom-1 right-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-900/90 text-white border border-white/30 shadow">
+                  Chân dung
+                </span>
+              </div>
+
+              <!-- Name + Verified Badge -->
+              <div class="flex items-center justify-center gap-1.5 mb-0.5">
+                <h1 id="profile-name" class="text-xl sm:text-2xl font-extrabold tracking-tight">Mininoss</h1>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-gradient-to-tr from-emerald-500 to-sky-400 text-white shadow" title="Tài khoản chính thức Mininoss">
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 stroke-current fill-none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+              </div>
+
+              <p id="profile-handle" class="text-xs font-semibold mb-2.5" style="color: var(--accent-1)">@mininoss • 远见卓识 Mininoss</p>
+
+              <p id="profile-bio" class="text-xs sm:text-sm leading-relaxed mb-4" style="color: var(--text-secondary)">
+                Không gian chia sẻ liên kết, mạng xã hội & tài nguyên số của Mininoss. Chọn thẻ bên cạnh hoặc hỏi Mininoss AI nhé ✨
+              </p>
+
+              <!-- Compact Action Row -->
+              <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+                <button onclick="copyHubUrl()" class="liquid-glass liquid-card pill-btn h-9 px-3.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold">
+                  <span class="w-3.5 h-3.5" data-svg-icon="share"></span>
+                  <span>Copy Link</span>
+                </button>
+                <button onclick="openQrModal()" class="liquid-glass liquid-card pill-btn h-9 px-3.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold">
+                  <span class="w-3.5 h-3.5" data-svg-icon="qr"></span>
+                  <span>QR Code</span>
+                </button>
+                <button onclick="toggleAiDrawer(true)" class="liquid-glass liquid-card pill-btn h-9 px-3.5 rounded-2xl flex items-center gap-1.5 text-xs font-semibold border-emerald-400/45">
+                  <span class="w-3.5 h-3.5 text-emerald-400" data-svg-icon="sparkles"></span>
+                  <span>Hỏi AI</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SWITCHABLE MUSIC DECK WIDGET -->
+          <section class="w-full liquid-glass rounded-[30px] p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-4 h-4 text-emerald-400" data-svg-icon="music"></span>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider" style="color: var(--accent-1)">Liquid Music Deck</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="prevMusicTrack()" class="pill-btn w-7 h-7 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Bài trước">
+                  <span class="w-3.5 h-3.5 rotate-180" data-svg-icon="skip"></span>
+                </button>
+                <button onclick="nextMusicTrack()" class="pill-btn w-7 h-7 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center" title="Đổi bài nhạc">
+                  <span class="w-3.5 h-3.5" data-svg-icon="skip"></span>
+                </button>
+                <button onclick="toggleAmbientAudio()" id="audio-play-btn" class="pill-btn h-8 px-3 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold flex items-center gap-1 text-xs shadow">
+                  <span id="audio-play-icon" class="w-3.5 h-3.5"></span>
+                  <span id="audio-play-label">Phát</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Current Track Info & Equalizer -->
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div class="min-w-0">
+                <p id="audio-track-name" class="text-xs sm:text-sm font-bold truncate">01 • Rain & Glass Pad</p>
+                <p id="audio-track-mood" class="text-[11px] truncate" style="color: var(--text-secondary)">Chill Ambient • Êm dịu, dễ tập trung</p>
+              </div>
+              <div id="audio-visualizer" class="flex items-end gap-1 h-4 shrink-0">
+                <span class="vis-bar w-1 h-1.5 rounded-full bg-emerald-400 transition-all duration-150"></span>
+                <span class="vis-bar w-1 h-2.5 rounded-full bg-sky-400 transition-all duration-150"></span>
+                <span class="vis-bar w-1 h-2 rounded-full bg-emerald-300 transition-all duration-150"></span>
+                <span class="vis-bar w-1 h-3 rounded-full bg-teal-300 transition-all duration-150"></span>
+                <span class="vis-bar w-1 h-1.5 rounded-full bg-sky-400 transition-all duration-150"></span>
+                <span class="vis-bar w-1 h-2.5 rounded-full bg-emerald-400 transition-all duration-150"></span>
+              </div>
+            </div>
+
+            <!-- Selectable Track Pills -->
+            <div id="music-track-pills" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+
+            <!-- Volume Slider -->
+            <div class="flex items-center gap-2 text-[11px]" style="color: var(--text-secondary)">
+              <span>Âm lượng</span>
+              <input
+                type="range"
+                id="music-volume-slider"
+                min="0"
+                max="100"
+                value="55"
+                oninput="updateMusicVolume(this.value)"
+                class="flex-1 accent-emerald-400 h-1.5 rounded-lg cursor-pointer"
+              />
+              <span id="music-volume-label" class="w-8 text-right font-semibold">55%</span>
+            </div>
+          </section>
+
+          <!-- COMPACT CLOCK & GREETING STRIP -->
+          <section class="w-full liquid-glass rounded-[26px] px-4 py-3 flex items-center justify-between gap-2">
+            <div>
+              <span id="live-greeting" class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--accent-1)">Chào buổi tối</span>
+              <span id="live-date" class="text-xs font-medium" style="color: var(--text-secondary)">Thứ Bảy, 28/11</span>
+            </div>
+            <div class="text-right">
+              <div id="live-clock" class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-none">20:25</div>
+              <span class="text-[10px] inline-flex items-center gap-1 mt-0.5" style="color: var(--text-muted)">
+                <span class="w-2.5 h-2.5" data-svg-icon="location"></span>
+                <span>Thái Nguyên</span>
+              </span>
+            </div>
+          </section>
+        </aside>
+
+        <!-- RIGHT COLUMN: Wide Stretched Links Bento Grid + Smart AI Bar -->
+        <section class="lg:col-span-8 space-y-4">
+          <!-- Smart AI Instant Prompt Bar -->
+          <div class="liquid-glass rounded-[28px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-sky-400 text-slate-950 flex items-center justify-center shrink-0 shadow">
+                <span class="w-5 h-5" data-svg-icon="bot"></span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-extrabold truncate">Mininoss AI — Hỏi nhanh về liên kết & thông tin</p>
+                <p class="text-[11px] truncate" style="color: var(--text-secondary)">Gợi ý thông minh theo nội dung trang • Nhấn để mở khung chat</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button onclick="toggleAiDrawer(true); sendQuickAiPrompt('Liệt kê nhanh các liên kết đang có');" class="pill-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold">
+                Danh sách link
+              </button>
+              <button onclick="toggleAiDrawer(true); sendQuickAiPrompt('Giới thiệu về Mininoss');" class="pill-btn px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold">
+                Về Mininoss
+              </button>
+              <button onclick="toggleAiDrawer(true)" class="pill-btn px-3.5 py-1.5 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                Mở AI Chat
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Filter & Search Strip -->
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+              <button onclick="setCategoryFilter('all')" data-cat="all" class="cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40">
+                Tất cả
+              </button>
+              <button onclick="setCategoryFilter('social')" data-cat="social" class="cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-semibold liquid-glass">
+                Mạng xã hội
+              </button>
+              <button onclick="setCategoryFilter('creative')" data-cat="creative" class="cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-semibold liquid-glass">
+                Sáng tạo & Code
+              </button>
+              <button onclick="setCategoryFilter('contact')" data-cat="contact" class="cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-semibold liquid-glass">
+                Liên hệ & Ủng hộ
+              </button>
+            </div>
+
+            <div class="relative w-full sm:w-56">
+              <input
+                type="text"
+                id="link-search-input"
+                oninput="handleSearchInput(this.value)"
+                placeholder="Tìm nhanh liên kết..."
+                class="glass-input w-full pl-3.5 pr-8 py-1.5 rounded-full text-xs"
+              />
+              <span class="w-3.5 h-3.5 absolute right-3 top-1/2 -translate-y-1/2 opacity-60 pointer-events-none" data-svg-icon="search"></span>
+            </div>
+          </div>
+
+          <!-- BENTO LINKS GRID -->
+          <div id="links-bento-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Rendered via JS -->
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full mt-10 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs" style="color: var(--text-muted)">
+      <p>© 2026 <strong class="font-semibold" style="color: var(--text-primary)">Mininoss (远见卓识)</strong> • iOS 27 Liquid Glass Architecture</p>
+      <p>Tối ưu GPU 60fps • Chạm vào thẻ để tương tác</p>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & AI ASSISTANT DRAWER                                          -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. AI ASSISTANT DRAWER -->
+  <div id="ai-drawer" class="fixed inset-0 z-[80] hidden">
+    <div onclick="toggleAiDrawer(false)" class="absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity"></div>
+    <div class="absolute right-3 sm:right-6 bottom-3 sm:bottom-6 top-16 sm:top-20 w-[calc(100%-1.5rem)] sm:w-[420px] liquid-glass-modal rounded-[32px] flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="p-4 border-b border-white/15 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-emerald-500 to-sky-400 text-slate-950 flex items-center justify-center font-bold">
+            <span class="w-5 h-5" data-svg-icon="sparkles"></span>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold">Mininoss AI Assistant</h3>
+            <p class="text-[11px] text-emerald-400 font-medium">Trực tuyến • Hiểu ngữ cảnh Hub</p>
+          </div>
+        </div>
+        <button onclick="toggleAiDrawer(false)" class="pill-btn w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+          <span class="w-4 h-4" data-svg-icon="close"></span>
+        </button>
+      </div>
+
+      <!-- Messages -->
+      <div id="ai-chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
+        <div class="p-3.5 rounded-2xl rounded-tl-sm bg-white/10 border border-white/10 leading-relaxed">
+          Xin chào! Mình là trợ lý ảo của <strong>Mininoss (远见卓识)</strong>. Bạn muốn tìm link mạng xã hội, thông tin liên hệ hay nghe gợi ý nhạc nền?
+        </div>
+      </div>
+
+      <!-- Quick Suggestions -->
+      <div class="px-4 py-2 flex items-center gap-1.5 overflow-x-auto border-t border-white/10">
+        <button onclick="sendQuickAiPrompt('Liệt kê nhanh các liên kết đang có')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium">Tất cả link</button>
+        <button onclick="sendQuickAiPrompt('Liên hệ công việc qua đâu?')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium">Liên hệ hợp tác</button>
+        <button onclick="sendQuickAiPrompt('Đổi sang giao diện cực quang')" class="shrink-0 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-medium">Đổi màu Aurora</button>
+      </div>
+
+      <!-- Input -->
+      <form onsubmit="handleAiChatSubmit(event)" class="p-3 border-t border-white/15 flex items-center gap-2">
+        <input
+          type="text"
+          id="ai-chat-input"
+          placeholder="Nhập câu hỏi cho Mininoss AI..."
+          class="glass-input flex-1 px-3.5 py-2.5 rounded-2xl text-xs sm:text-sm"
+        />
+        <button type="submit" class="pill-btn px-4 py-2.5 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-bold text-xs shadow">
+          Gửi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. QR CODE MODAL -->
+  <div id="qr-modal" class="fixed inset-0 z-[85] hidden flex items-center justify-center p-4">
+    <div onclick="closeQrModal()" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-sm liquid-glass-modal rounded-[32px] p-6 text-center">
+      <button onclick="closeQrModal()" class="pill-btn absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+        <span class="w-4 h-4" data-svg-icon="close"></span>
+      </button>
+      <h3 class="text-lg font-extrabold mb-1">Chia sẻ Mininoss Hub</h3>
+      <p class="text-xs mb-4" style="color: var(--text-secondary)">Quét mã QR bằng camera để truy cập nhanh trên điện thoại</p>
+      <div class="p-4 rounded-3xl bg-white inline-block shadow-xl mb-4">
+        <div id="qrcode-container"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="copyHubUrl()" class="pill-btn flex-1 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs">
+          Sao chép liên kết
+        </button>
+        <button onclick="downloadQrImage()" class="pill-btn flex-1 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-xs">
+          Tải ảnh QR
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ADMIN PASSWORD MODAL -->
+  <div id="password-modal" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-4">
+    <div onclick="closePasswordModal()" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div id="password-modal-card" class="relative w-full max-w-sm liquid-glass-modal rounded-[32px] p-6">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-5 h-5 text-emerald-400" data-svg-icon="lock"></span>
+          <h3 class="text-base font-extrabold">Xác thực Quản trị viên</h3>
+        </div>
+        <button onclick="closePasswordModal()" class="pill-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+          <span class="w-4 h-4" data-svg-icon="close"></span>
+        </button>
+      </div>
+      <p class="text-xs mb-4" style="color: var(--text-secondary)">Nhập mật khẩu quản trị để mở khóa quyền chỉnh sửa hồ sơ và thẻ liên kết.</p>
+      <form onsubmit="submitAdminPassword(event)" class="space-y-3">
+        <input
+          type="password"
+          id="admin-password-input"
+          placeholder="Nhập mật khẩu..."
+          class="glass-input w-full px-4 py-2.5 rounded-2xl text-sm"
+          autocomplete="current-password"
+        />
+        <p id="password-error-msg" class="hidden text-xs text-rose-400 font-semibold">Mật khẩu không chính xác. Vui lòng thử lại!</p>
+        <button type="submit" class="pill-btn w-full py-2.5 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-xs shadow-lg">
+          Mở khóa bảng điều khiển
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. EDIT PROFILE MODAL -->
+  <div id="profile-modal" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-4">
+    <div onclick="closeProfileModal()" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md liquid-glass-modal rounded-[32px] p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold">Chỉnh sửa Hồ sơ</h3>
+        <button onclick="closeProfileModal()" class="pill-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+          <span class="w-4 h-4" data-svg-icon="close"></span>
+        </button>
+      </div>
+      <form onsubmit="saveProfileForm(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Tên hiển thị</label>
+          <input type="text" id="edit-name" required class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Handle / Phụ đề</label>
+          <input type="text" id="edit-handle" required class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Trạng thái ghim</label>
+          <input type="text" id="edit-status" required class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">URL Ảnh đại diện (để trống dùng mặc định)</label>
+          <input type="text" id="edit-avatar" placeholder="https://... hoặc animation.jpg" class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Giới thiệu ngắn (Bio)</label>
+          <textarea id="edit-bio" rows="3" required class="glass-input w-full px-3.5 py-2 rounded-xl"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeProfileModal()" class="pill-btn px-4 py-2 rounded-xl bg-white/10 font-semibold">Hủy</button>
+          <button type="submit" class="pill-btn px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. ADD / EDIT LINK MODAL -->
+  <div id="link-modal" class="fixed inset-0 z-[90] hidden flex items-center justify-center p-4">
+    <div onclick="closeLinkModal()" class="absolute inset-0 bg-black/65 backdrop-blur-sm"></div>
+    <div class="relative w-full max-w-md liquid-glass-modal rounded-[32px] p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="link-modal-title" class="text-base font-extrabold">Thêm Liên Kết Mới</h3>
+        <button onclick="closeLinkModal()" class="pill-btn w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+          <span class="w-4 h-4" data-svg-icon="close"></span>
+        </button>
+      </div>
+      <form onsubmit="saveLinkForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="edit-link-id" />
+        <div>
+          <label class="block font-semibold mb-1">Tiêu đề thẻ</label>
+          <input type="text" id="edit-link-title" required placeholder="VD: GitHub Portfolio" class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Mô tả ngắn</label>
+          <input type="text" id="edit-link-subtitle" required placeholder="VD: Kho mã nguồn mở & dự án sáng tạo" class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Đường dẫn (URL)</label>
+          <input type="url" id="edit-link-url" required placeholder="https://..." class="glass-input w-full px-3.5 py-2 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1">Danh mục</label>
+            <select id="edit-link-category" class="glass-input w-full px-3 py-2 rounded-xl bg-slate-900">
+              <option value="social">Mạng xã hội</option>
+              <option value="creative">Sáng tạo & Code</option>
+              <option value="contact">Liên hệ & Ủng hộ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Biểu tượng</label>
+            <select id="edit-link-icon" class="glass-input w-full px-3 py-2 rounded-xl bg-slate-900">
+              <option value="globe">Web / Portfolio</option>
+              <option value="github">GitHub / Code</option>
+              <option value="facebook">Facebook</option>
+              <option value="youtube">YouTube / Video</option>
+              <option value="tiktok">TikTok / Short</option>
+              <option value="telegram">Telegram / Chat</option>
+              <option value="mail">Email</option>
+              <option value="coffee">Ủng hộ / Coffee</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="edit-link-featured" class="accent-emerald-400 w-4 h-4 rounded" />
+          <label for="edit-link-featured" class="font-semibold">Thẻ nổi bật (Chiếm 2 cột trên màn hình lớn)</label>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeLinkModal()" class="pill-btn px-4 py-2 rounded-xl bg-white/10 font-semibold">Hủy</button>
+          <button type="submit" class="pill-btn px-5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold">Lưu thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & HIGH-PERFORMANCE SIMULATION ENGINE                -->
+  <!-- ===================================================================== -->
+  <script>
+    /* 1. SVG ICON LIBRARY */
+    const SVG_ICONS = {
+      qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 19h2M19 14v2"/></svg>',
+      lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      unlock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+      shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+      plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+      share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+      sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+      music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+      skip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      play: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+      pause: '<svg viewBox="0 0 24 24" fill="currentColor" class="w-full h-full"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+      location: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><rect x="3" y="11" width="18" height="10" rx="3"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>',
+      search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+      sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+      moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+      arrowUpRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>',
+      edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+      trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+      /* Link Card Icons */
+      globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+      github: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
+      facebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+      youtube: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>',
+      tiktok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>',
+      telegram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+      mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+      coffee: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>'
+    };
+
+    function hydrateStaticIcons() {
+      document.querySelectorAll('[data-svg-icon]').forEach(el => {
+        const key = el.getAttribute('data-svg-icon');
+        if (SVG_ICONS[key]) el.innerHTML = SVG_ICONS[key];
+      });
+    }
+
+    /* 2. DEFAULT DATA & STATE */
+    const ADMIN_SECRET = 'Mininoss-Vip1-22012009';
+    const STORAGE_KEY = 'mininoss_liquid_hub_v2';
+
+    const DEFAULT_STATE = {
+      profile: {
+        name: 'Mininoss',
+        handle: '@mininoss • 远见卓识 Mininoss',
+        status: 'Thái Nguyên • Creative & Digital Hub',
+        bio: 'Không gian chia sẻ liên kết, mạng xã hội & tài nguyên số của Mininoss. Chọn thẻ bên cạnh hoặc hỏi Mininoss AI nhé ✨',
+        avatar: 'animation.jpg'
+      },
+      links: [
+        {
+          id: 'lnk-1',
+          title: 'Mininoss Digital Workspace',
+          subtitle: 'Hệ sinh thái công cụ sáng tạo, tài nguyên & dự án cá nhân',
+          url: 'https://github.com',
+          category: 'creative',
+          icon: 'globe',
+          featured: true,
+          badge: 'Nổi bật'
+        },
+        {
+          id: 'lnk-2',
+          title: 'GitHub • Open Source',
+          subtitle: 'Kho mã nguồn mở, UI experiments & các dự án lập trình',
+          url: 'https://github.com',
+          category: 'creative',
+          icon: 'github',
+          featured: false
+        },
+        {
+          id: 'lnk-3',
+          title: 'Facebook Chính Thức',
+          subtitle: 'Kết nối & cập nhật hoạt động hàng ngày cùng Mininoss',
+          url: 'https://facebook.com',
+          category: 'social',
+          icon: 'facebook',
+          featured: false
+        },
+        {
+          id: 'lnk-4',
+          title: 'YouTube Channel',
+          subtitle: 'Video chia sẻ kiến thức công nghệ, thiết kế & vlog',
+          url: 'https://youtube.com',
+          category: 'social',
+          icon: 'youtube',
+          featured: false
+        },
+        {
+          id: 'lnk-5',
+          title: 'TikTok Creative',
+          subtitle: 'Clip ngắn sáng tạo, thủ thuật số & góc nhìn mỗi ngày',
+          url: 'https://tiktok.com',
+          category: 'social',
+          icon: 'tiktok',
+          featured: false
+        },
+        {
+          id: 'lnk-6',
+          title: 'Telegram Direct',
+          subtitle: 'Nhắn tin trực tiếp nhanh chóng cho công việc & hợp tác',
+          url: 'https://t.me',
+          category: 'contact',
+          icon: 'telegram',
+          featured: false
+        },
+        {
+          id: 'lnk-7',
+          title: 'Email Hợp Tác & Liên Hệ',
+          subtitle: 'contact@mininoss.vn • Phản hồi trong vòng 24 giờ',
+          url: 'mailto:contact@mininoss.vn',
+          category: 'contact',
+          icon: 'mail',
+          featured: false
+        }
+      ]
+    };
+
+    let appState = loadAppState();
+    let isAdminUnlocked = false;
+    let currentCategory = 'all';
+    let currentSearchQuery = '';
+    let isDayMode = false;
+    let avatarFullMode = false;
+    let currentPalette = 'sage';
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.profile && Array.isArray(parsed.links)) return parsed;
+        }
+      } catch (e) {
+        console.warn('Fallback to default state:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Storage save error:', e);
+      }
+    }
+
+    /* 3. DYNAMIC ISLAND NOTIFICATION */
+    let islandTimer = null;
+    function showDynamicIsland(text, tone = 'emerald') {
+      const island = document.getElementById('dynamic-island');
+      const dot = document.getElementById('island-dot');
+      const label = document.getElementById('island-text');
+
+      const colors = {
+        emerald: 'bg-emerald-400',
+        sky: 'bg-sky-400',
+        rose: 'bg-rose-400',
+        amber: 'bg-amber-400'
+      };
+      dot.className = `w-2.5 h-2.5 rounded-full animate-pulse shrink-0 ${colors[tone] || colors.emerald}`;
+      label.textContent = text;
+
+      island.classList.remove('opacity-0', '-translate-y-6', 'scale-90');
+      island.classList.add('opacity-100', 'translate-y-0', 'scale-100');
+
+      clearTimeout(islandTimer);
+      islandTimer = setTimeout(() => {
+        island.classList.remove('opacity-100', 'translate-y-0', 'scale-100');
+        island.classList.add('opacity-0', '-translate-y-6', 'scale-90');
+      }, 2800);
+    }
+
+    /* 4. HIGH-PERFORMANCE LIQUID WATER & CAUSTICS SIMULATION ENGINE (60 FPS) */
+    const PALETTES = {
+      sage: {
+        bgDark: [4, 9, 8],
+        bgLight: [234, 244, 240],
+        c1: '#34d399',
+        c2: '#38bdf8',
+        c3: '#a7f3d0',
+        blobs: ['rgba(16, 185, 129, 0.34)', 'rgba(56, 189, 248, 0.24)', 'rgba(52, 211, 153, 0.22)']
+      },
+      aurora: {
+        bgDark: [4, 10, 18],
+        bgLight: [232, 244, 252],
+        c1: '#38bdf8',
+        c2: '#818cf8',
+        c3: '#67e8f9',
+        blobs: ['rgba(56, 189, 248, 0.36)', 'rgba(129, 140, 248, 0.26)', 'rgba(34, 211, 238, 0.22)']
+      },
+      sunset: {
+        bgDark: [18, 7, 10],
+        bgLight: [253, 242, 240],
+        c1: '#fb7185',
+        c2: '#fbbf24',
+        c3: '#fda4af',
+        blobs: ['rgba(244, 63, 94, 0.32)', 'rgba(251, 191, 36, 0.24)', 'rgba(251, 146, 60, 0.22)']
+      },
+      violet: {
+        bgDark: [11, 6, 20],
+        bgLight: [243, 238, 255],
+        c1: '#a78bfa',
+        c2: '#e879f9',
+        c3: '#c4b5fd',
+        blobs: ['rgba(139, 92, 246, 0.36)', 'rgba(217, 70, 239, 0.24)', 'rgba(99, 102, 241, 0.22)']
+      }
+    };
+
+    function setPalette(key) {
+      const p = PALETTES[key];
+      if (!p) return;
+      currentPalette = key;
+      document.documentElement.style.setProperty('--accent-1', p.c1);
+      document.documentElement.style.setProperty('--accent-2', p.c2);
+      document.documentElement.style.setProperty('--accent-3', p.c3);
+
+      document.querySelectorAll('.palette-dot').forEach(btn => {
+        if (btn.dataset.palette === key) {
+          btn.classList.add('ring-2', 'ring-white/90', 'scale-110');
+        } else {
+          btn.classList.remove('ring-2', 'ring-white/90', 'scale-110');
+        }
+      });
+
+      const names = { sage: 'Mininoss Sage', aurora: 'Aurora Cyan', sunset: 'Sunset Plasma', violet: 'Royal Violet' };
+      showDynamicIsland(`Sắc thái: ${names[key]}`, 'emerald');
+    }
+
+    function toggleThemeMode() {
+      isDayMode = !isDayMode;
+      document.body.classList.toggle('crystal-day', isDayMode);
+      const wrap = document.getElementById('theme-icon-wrap');
+      wrap.innerHTML = isDayMode ? SVG_ICONS.moon : SVG_ICONS.sun;
+      showDynamicIsland(isDayMode ? 'Chế độ Crystal Daylight' : 'Chế độ Obsidian Liquid', 'sky');
+    }
+
+    /* GPU-Optimized Canvas Simulation + Interactive Ripples */
+    (function initLiquidSimulation() {
+      const canvas = document.getElementById('liquid-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const lightBeam = document.getElementById('mouse-light-beam');
+      const fpsEl = document.getElementById('fps-indicator');
+
+      let width = 0;
+      let height = 0;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // Cap DPR for high FPS
+
+      const pointer = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.35, tx: window.innerWidth * 0.5, ty: window.innerHeight * 0.35 };
+      const ripples = [];
+
+      const orbs = [
+        { bx: 0.22, by: 0.28, r: 0.42, sx: 0.00045, sy: 0.00038, phase: 0 },
+        { bx: 0.78, by: 0.35, r: 0.46, sx: 0.00036, sy: 0.00048, phase: 2.1 },
+        { bx: 0.50, by: 0.78, r: 0.44, sx: 0.00041, sy: 0.00033, phase: 4.2 }
+      ];
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+
+      window.addEventListener('pointermove', (e) => {
+        pointer.tx = e.clientX;
+        pointer.ty = e.clientY;
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        ripples.push({ x: e.clientX, y: e.clientY, r: 6, maxR: 240, alpha: 0.35 });
+        if (ripples.length > 6) ripples.shift();
+      }, { passive: true });
+
+      let lastTime = performance.now();
+      let frameCount = 0;
+      let fpsTimer = lastTime;
+
+      function render(now) {
+        if (document.hidden) {
+          lastTime = now;
+          requestAnimationFrame(render);
+          return;
+        }
+
+        // Smooth pointer interpolation
+        pointer.x += (pointer.tx - pointer.x) * 0.14;
+        pointer.y += (pointer.ty - pointer.y) * 0.14;
+        lightBeam.style.transform = `translate3d(${pointer.x}px, ${pointer.y}px, 0)`;
+
+        const pal = PALETTES[currentPalette];
+        const bg = isDayMode ? pal.bgLight : pal.bgDark;
+        ctx.fillStyle = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
+        ctx.fillRect(0, 0, width, height);
+
+        const maxDim = Math.max(width, height);
+
+        // Render flowing liquid orbs
+        for (let i = 0; i < orbs.length; i++) {
+          const o = orbs[i];
+          const cx = width * (o.bx + Math.sin(now * o.sx + o.phase) * 0.14);
+          const cy = height * (o.by + Math.cos(now * o.sy + o.phase) * 0.14);
+          const radius = maxDim * o.r;
+
+          const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+          grad.addColorStop(0, pal.blobs[i]);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        // Subtle caustic wave ribbons
+        ctx.save();
+        ctx.strokeStyle = isDayMode ? 'rgba(16, 185, 129, 0.10)' : 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 1.5;
+        for (let w = 0; w < 3; w++) {
+          ctx.beginPath();
+          const baseY = height * (0.25 + w * 0.26);
+          for (let x = 0; x <= width; x += 48) {
+            const y = baseY + Math.sin(x * 0.004 + now * 0.0012 + w * 1.8) * 26;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Interactive water ripples on click
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.r += 4.2;
+          rp.alpha *= 0.96;
+          if (rp.alpha < 0.01 || rp.r > rp.maxR) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(167, 243, 208, ${rp.alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+        }
+
+        // FPS telemetry
+        frameCount++;
+        if (now - fpsTimer >= 1000) {
+          if (fpsEl) fpsEl.textContent = `Liquid Engine ${Math.min(60, frameCount)} FPS`;
+          frameCount = 0;
+          fpsTimer = now;
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+    })();
+
+    /* 5. 3D SPECULAR CARD TILT & CLICK RIPPLE */
+    function attachCardPhysics(card) {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+
+        const rotateY = ((x / rect.width) - 0.5) * 6;
+        const rotateX = (0.5 - (y / rect.height)) * 6;
+        card.style.setProperty('--tilt-x', `${rotateX.toFixed(2)}deg`);
+        card.style.setProperty('--tilt-y', `${rotateY.toFixed(2)}deg`);
+      }, { passive: true });
+
+      card.addEventListener('pointerleave', () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      }, { passive: true });
+
+      card.addEventListener('click', (e) => {
+        const rect = card.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = 'liquid-ripple';
+        ripple.style.left = `${e.clientX - rect.left}px`;
+        ripple.style.top = `${e.clientY - rect.top}px`;
+        card.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 700);
+      });
+    }
+
+    /* 6. PROFILE & BENTO LINKS RENDERING */
+    function renderProfile() {
+      const p = appState.profile;
+      document.getElementById('profile-name').textContent = p.name;
+      document.getElementById('profile-handle').textContent = p.handle;
+      document.getElementById('profile-status').textContent = p.status;
+      document.getElementById('profile-bio').textContent = p.bio;
+
+      const img = document.getElementById('profile-avatar-img');
+      const fallback = document.getElementById('avatar-svg-fallback');
+      if (p.avatar && p.avatar.trim() !== '') {
+        img.src = p.avatar;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        handleAvatarError();
+      }
+    }
+
+    function handleAvatarError() {
+      document.getElementById('profile-avatar-img').classList.add('hidden');
+      document.getElementById('avatar-svg-fallback').classList.remove('hidden');
+    }
+
+    function toggleAvatarFraming() {
+      avatarFullMode = !avatarFullMode;
+      const img = document.getElementById('profile-avatar-img');
+      const badge = document.getElementById('avatar-frame-badge');
+      if (avatarFullMode) {
+        img.style.objectFit = 'contain';
+        badge.textContent = 'Toàn thân';
+      } else {
+        img.style.objectFit = 'cover';
+        badge.textContent = 'Chân dung';
+      }
+      showDynamicIsland(`Góc nhìn ảnh: ${badge.textContent}`, 'sky');
+    }
+
+    function setCategoryFilter(cat) {
+      currentCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/40';
+        } else {
+          btn.className = 'cat-pill pill-btn px-3.5 py-1.5 rounded-full text-xs font-semibold liquid-glass';
+        }
+      });
+      renderLinksGrid();
+    }
+
+    function handleSearchInput(val) {
+      currentSearchQuery = val.trim().toLowerCase();
+      renderLinksGrid();
+    }
+
+    function renderLinksGrid() {
+      const grid = document.getElementById('links-bento-grid');
+      const filtered = appState.links.filter(item => {
+        const matchCat = currentCategory === 'all' || item.category === currentCategory;
+        const matchSearch = !currentSearchQuery ||
+          item.title.toLowerCase().includes(currentSearchQuery) ||
+          item.subtitle.toLowerCase().includes(currentSearchQuery);
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 liquid-glass rounded-[28px] p-8 text-center">
+            <p class="text-sm font-bold mb-1">Không tìm thấy liên kết phù hợp</p>
+            <p class="text-xs" style="color: var(--text-secondary)">Thử xóa từ khóa tìm kiếm hoặc chọn danh mục "Tất cả".</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(link => {
+        const iconHtml = SVG_ICONS[link.icon] || SVG_ICONS.globe;
+        const spanClass = link.featured ? 'sm:col-span-2' : '';
+        const adminControls = isAdminUnlocked ? `
+          <div class="flex items-center gap-1.5 ml-2 relative z-10" onclick="event.stopPropagation()">
+            <button onclick="openLinkModal('${link.id}')" class="pill-btn w-8 h-8 rounded-xl bg-white/15 hover:bg-emerald-500/30 text-emerald-300 flex items-center justify-center" title="Sửa thẻ">
+              <span class="w-3.5 h-3.5">${SVG_ICONS.edit}</span>
+            </button>
+            <button onclick="deleteLinkItem('${link.id}')" class="pill-btn w-8 h-8 rounded-xl bg-white/15 hover:bg-rose-500/35 text-rose-300 flex items-center justify-center" title="Xóa thẻ">
+              <span class="w-3.5 h-3.5">${SVG_ICONS.trash}</span>
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <article
+            onclick="openExternalLink('${link.url.replace(/'/g, "\\'")}', '${link.title.replace(/'/g, "\\'")}')"
+            class="liquid-glass liquid-card rounded-[28px] p-4 sm:p-5 flex items-center justify-between gap-3.5 ${spanClass}"
+          >
+            <div class="flex items-center gap-3.5 min-w-0 relative z-10">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-sky-500/20 border border-white/20 flex items-center justify-center text-emerald-300 shrink-0 shadow-inner">
+                <span class="w-6 h-6">${iconHtml}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm sm:text-base font-extrabold truncate">${link.title}</h3>
+                  ${link.featured ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/25 text-emerald-300 border border-emerald-400/35 shrink-0">Nổi bật</span>' : ''}
+                </div>
+                <p class="text-xs truncate mt-0.5" style="color: var(--text-secondary)">${link.subtitle}</p>
+              </div>
+            </div>
+            <div class="flex items-center shrink-0 relative z-10">
+              <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center opacity-80">
+                <span class="w-4 h-4">${SVG_ICONS.arrowUpRight}</span>
+              </span>
+              ${adminControls}
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.liquid-card').forEach(attachCardPhysics);
+    }
+
+    function openExternalLink(url, title) {
+      showDynamicIsland(`Đang mở: ${title}`, 'emerald');
+      if (url.startsWith('mailto:')) {
+        window.location.href = url;
+      } else {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function copyHubUrl() {
+      const url = window.location.href;
+      navigator.clipboard?.writeText(url).then(() => {
+        showDynamicIsland('Đã sao chép liên kết Mininoss Hub!', 'emerald');
+      }).catch(() => {
+        showDynamicIsland('Liên kết: ' + url, 'sky');
+      });
+    }
+
+    /* 7. SWITCHABLE AMBIENT MUSIC DECK (WEB AUDIO SYNTHESIZER) */
+    const MUSIC_TRACKS = [
+      { name: '01 • Rain & Glass Pad', mood: 'Chill Ambient • Êm dịu, dễ tập trung', freqs: [174.61, 220.00, 261.63, 329.63] },
+      { name: '02 • Aurora Deep Drift', mood: 'Space Synth • Không gian cực quang', freqs: [146.83, 220.00, 293.66, 349.23] },
+      { name: '03 • Zen Bamboo Flow', mood: 'Organic Calm • Thư giãn tối đa', freqs: [196.00, 246.94, 293.66, 392.00] }
+    ];
+
+    let currentTrackIndex = 0;
+    let isAudioPlaying = false;
+    let audioCtx = null;
+    let masterGain = null;
+    let activeOscillators = [];
+    let visualizerTimer = null;
+
+    function renderMusicPills() {
+      const wrap = document.getElementById('music-track-pills');
+      wrap.innerHTML = MUSIC_TRACKS.map((t, idx) => {
+        const active = idx === currentTrackIndex;
+        return `
+          <button
+            onclick="selectMusicTrack(${idx})"
+            class="pill-btn px-2.5 py-1 rounded-xl text-[11px] font-semibold ${active ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 hover:bg-white/15'}"
+          >
+            Track 0${idx + 1}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('audio-track-name').textContent = MUSIC_TRACKS[currentTrackIndex].name;
+      document.getElementById('audio-track-mood').textContent = MUSIC_TRACKS[currentTrackIndex].mood;
+    }
+
+    function startAudioEngine() {
+      stopAudioEngine();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      masterGain = audioCtx.createGain();
+      const vol = document.getElementById('music-volume-slider').value / 100;
+      masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      masterGain.gain.exponentialRampToValueAtTime(Math.max(0.001, vol * 0.14), audioCtx.currentTime + 1.2);
+      masterGain.connect(audioCtx.destination);
+
+      const track = MUSIC_TRACKS[currentTrackIndex];
+      track.freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(f, audioCtx.currentTime);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, audioCtx.currentTime);
+
+        osc.connect(filter);
+        filter.connect(masterGain);
+        osc.start();
+        activeOscillators.push(osc);
+      });
+
+      visualizerTimer = setInterval(() => {
+        document.querySelectorAll('.vis-bar').forEach(bar => {
+          const h = Math.floor(Math.random() * 12) + 4;
+          bar.style.height = `${h}px`;
+        });
+      }, 180);
+    }
+
+    function stopAudioEngine() {
+      activeOscillators.forEach(osc => {
+        try { osc.stop(); osc.disconnect(); } catch (e) {}
+      });
+      activeOscillators = [];
+      clearInterval(visualizerTimer);
+      document.querySelectorAll('.vis-bar').forEach((bar, i) => {
+        bar.style.height = i % 2 === 0 ? '6px' : '10px';
+      });
+    }
+
+    function toggleAmbientAudio() {
+      isAudioPlaying = !isAudioPlaying;
+      const icon = document.getElementById('audio-play-icon');
+      const label = document.getElementById('audio-play-label');
+      if (isAudioPlaying) {
+        startAudioEngine();
+        icon.innerHTML = SVG_ICONS.pause;
+        label.textContent = 'Dừng';
+        showDynamicIsland(`Đang phát: ${MUSIC_TRACKS[currentTrackIndex].name}`, 'emerald');
+      } else {
+        stopAudioEngine();
+        icon.innerHTML = SVG_ICONS.play;
+        label.textContent = 'Phát';
+        showDynamicIsland('Đã tạm dừng nhạc nền', 'sky');
+      }
+    }
+
+    function selectMusicTrack(idx) {
+      currentTrackIndex = idx;
+      renderMusicPills();
+      if (isAudioPlaying) {
+        startAudioEngine();
+        showDynamicIsland(`Chuyển bài: ${MUSIC_TRACKS[idx].name}`, 'emerald');
+      }
+    }
+
+    function nextMusicTrack() {
+      selectMusicTrack((currentTrackIndex + 1) % MUSIC_TRACKS.length);
+    }
+
+    function prevMusicTrack() {
+      selectMusicTrack((currentTrackIndex - 1 + MUSIC_TRACKS.length) % MUSIC_TRACKS.length);
+    }
+
+    function updateMusicVolume(val) {
+      document.getElementById('music-volume-label').textContent = `${val}%`;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime((val / 100) * 0.14, audioCtx.currentTime, 0.1);
+      }
+    }
+
+    /* 8. LIVE CLOCK & GREETING */
+    function updateLiveClock() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('live-clock').textContent = `${hours}:${mins}`;
+
+      const h = now.getHours();
+      let greet = 'Chào buổi tối';
+      if (h >= 5 && h < 12) greet = 'Chào buổi sáng';
+      else if (h >= 12 && h < 18) greet = 'Chào buổi chiều';
+      document.getElementById('live-greeting').textContent = greet;
+
+      const days = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+      const dayStr = days[now.getDay()];
+      const d = String(now.getDate()).padStart(2, '0');
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      document.getElementById('live-date').textContent = `${dayStr}, ${d}/${m}`;
+    }
+
+    /* 9. QR CODE MODAL */
+    let qrInstance = null;
+    function openQrModal() {
+      const modal = document.getElementById('qr-modal');
+      const container = document.getElementById('qrcode-container');
+      container.innerHTML = '';
+      qrInstance = new QRCode(container, {
+        text: window.location.href,
+        width: 190,
+        height: 190,
+        colorDark: '#040908',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+      modal.classList.remove('hidden');
+    }
+
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+
+    function downloadQrImage() {
+      const canvas = document.querySelector('#qrcode-container canvas');
+      if (!canvas) return;
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = 'Mininoss-Hub-QR.png';
+      a.click();
+      showDynamicIsland('Đã tải ảnh mã QR!', 'emerald');
+    }
+
+    /* 10. MININOSS AI ASSISTANT */
+    function toggleAiDrawer(show) {
+      const drawer = document.getElementById('ai-drawer');
+      if (show) {
+        drawer.classList.remove('hidden');
+        setTimeout(() => document.getElementById('ai-chat-input').focus(), 100);
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function appendChatBubble(text, isUser = false) {
+      const box = document.getElementById('ai-chat-messages');
+      const div = document.createElement('div');
+      div.className = isUser
+        ? 'ml-auto max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-emerald-500/25 border border-emerald-400/35 text-right'
+        : 'mr-auto max-w-[90%] p-3.5 rounded-2xl rounded-tl-sm bg-white/10 border border-white/10 leading-relaxed';
+      div.innerHTML = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generateAiReply(query) {
+      const q = query.toLowerCase();
+      if (q.includes('aurora') || q.includes('cực quang')) {
+        setPalette('aurora');
+        return 'Mình đã chuyển sắc thái giao diện sang <strong>Aurora Cyan</strong> cực quang cho bạn rồi nhé! ✨';
+      }
+      if (q.includes('sáng') || q.includes('day')) {
+        if (!isDayMode) toggleThemeMode();
+        return 'Đã bật chế độ <strong>Crystal Daylight</strong> sáng trong cho bạn.';
+      }
+      if (q.includes('tối') || q.includes('dark')) {
+        if (isDayMode) toggleThemeMode();
+        return 'Đã chuyển về chế độ <strong>Obsidian Liquid</strong> dịu mắt.';
+      }
+      if (q.includes('liên kết') || q.includes('link') || q.includes('danh sách')) {
+        const list = appState.links.map(l => `• <strong>${l.title}</strong>: ${l.subtitle}`).join('<br/>');
+        return `Hiện tại <strong>${appState.profile.name}</strong> đang chia sẻ ${appState.links.length} liên kết:<br/><br/>${list}`;
+      }
+      if (q.includes('liên hệ') || q.includes('hợp tác') || q.includes('mail') || q.includes('telegram')) {
+        return 'Bạn có thể nhắn trực tiếp qua thẻ <strong>Telegram Direct</strong> hoặc gửi email tới <strong>contact@mininoss.vn</strong> trên bảng liên kết nhé!';
+      }
+      if (q.includes('mininoss') || q.includes('giới thiệu')) {
+        return `<strong>${appState.profile.name}</strong> (${appState.profile.handle}) — ${appState.profile.bio}`;
+      }
+      return `Mình đã ghi nhận câu hỏi: <em>"${query}"</em>. Bạn có thể chọn nhanh các thẻ bên phải hoặc gõ <strong>"Danh sách link"</strong> để xem toàn bộ kênh kết nối của Mininoss!`;
+    }
+
+    function sendQuickAiPrompt(text) {
+      appendChatBubble(text, true);
+      setTimeout(() => appendChatBubble(generateAiReply(text), false), 260);
+    }
+
+    function handleAiChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-chat-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      sendQuickAiPrompt(val);
+    }
+
+    /* 11. ADMIN AUTHENTICATION & CRUD MANAGEMENT */
+    function updateAdminUiState() {
+      const panel = document.getElementById('admin-panel');
+      const lockBtn = document.getElementById('quick-lock-btn');
+      const adminBtnIcon = document.getElementById('admin-btn-icon');
+      const adminBtnLabel = document.getElementById('admin-btn-label');
+
+      if (isAdminUnlocked) {
+        panel.classList.remove('hidden');
+        lockBtn.classList.remove('hidden');
+        adminBtnIcon.innerHTML = SVG_ICONS.unlock;
+        adminBtnLabel.textContent = 'Đang mở khóa';
+      } else {
+        panel.classList.add('hidden');
+        lockBtn.classList.add('hidden');
+        adminBtnIcon.innerHTML = SVG_ICONS.lock;
+        adminBtnLabel.textContent = 'Quản trị / Sửa thông tin';
+      }
+      renderLinksGrid();
+    }
+
+    function handleAdminButtonClick() {
+      if (isAdminUnlocked) {
+        const panel = document.getElementById('admin-panel');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('password-error-msg').classList.add('hidden');
+      document.getElementById('password-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    }
+
+    function closePasswordModal() {
+      document.getElementById('password-modal').classList.add('hidden');
+    }
+
+    function submitAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-password-input').value;
+      if (input === ADMIN_SECRET) {
+        isAdminUnlocked = true;
+        closePasswordModal();
+        updateAdminUiState();
+        showDynamicIsland('Đã mở khóa chế độ Quản trị viên!', 'emerald');
+      } else {
+        const card = document.getElementById('password-modal-card');
+        document.getElementById('password-error-msg').classList.remove('hidden');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+      }
+    }
+
+    function lockAdminMode() {
+      isAdminUnlocked = false;
+      updateAdminUiState();
+      showDynamicIsland('Đã khóa an toàn chế độ Quản trị', 'rose');
+    }
+
+    /* Profile CRUD */
+    function openProfileModal() {
+      const p = appState.profile;
+      document.getElementById('edit-name').value = p.name;
+      document.getElementById('edit-handle').value = p.handle;
+      document.getElementById('edit-status').value = p.status;
+      document.getElementById('edit-avatar').value = p.avatar || '';
+      document.getElementById('edit-bio').value = p.bio;
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function saveProfileForm(e) {
+      e.preventDefault();
+      appState.profile = {
+        name: document.getElementById('edit-name').value.trim(),
+        handle: document.getElementById('edit-handle').value.trim(),
+        status: document.getElementById('edit-status').value.trim(),
+        avatar: document.getElementById('edit-avatar').value.trim(),
+        bio: document.getElementById('edit-bio').value.trim()
+      };
+      saveAppState();
+      renderProfile();
+      closeProfileModal();
+      showDynamicIsland('Đã cập nhật thông tin hồ sơ!', 'emerald');
+    }
+
+    /* Link CRUD */
+    function openLinkModal(linkId = null) {
+      const modal = document.getElementById('link-modal');
+      const titleEl = document.getElementById('link-modal-title');
+      if (linkId) {
+        const item = appState.links.find(l => l.id === linkId);
+        if (!item) return;
+        titleEl.textContent = 'Chỉnh sửa Thẻ Liên Kết';
+        document.getElementById('edit-link-id').value = item.id;
+        document.getElementById('edit-link-title').value = item.title;
+        document.getElementById('edit-link-subtitle').value = item.subtitle;
+        document.getElementById('edit-link-url').value = item.url;
+        document.getElementById('edit-link-category').value = item.category;
+        document.getElementById('edit-link-icon').value = item.icon;
+        document.getElementById('edit-link-featured').checked = !!item.featured;
+      } else {
+        titleEl.textContent = 'Thêm Liên Kết Mới';
+        document.getElementById('edit-link-id').value = '';
+        document.getElementById('edit-link-title').value = '';
+        document.getElementById('edit-link-subtitle').value = '';
+        document.getElementById('edit-link-url').value = '';
+        document.getElementById('edit-link-category').value = 'social';
+        document.getElementById('edit-link-icon').value = 'globe';
+        document.getElementById('edit-link-featured').checked = false;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeLinkModal() {
+      document.getElementById('link-modal').classList.add('hidden');
+    }
+
+    function saveLinkForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-link-id').value;
+      const payload = {
+        id: id || `lnk-${Date.now()}`,
+        title: document.getElementById('edit-link-title').value.trim(),
+        subtitle: document.getElementById('edit-link-subtitle').value.trim(),
+        url: document.getElementById('edit-link-url').value.trim(),
+        category: document.getElementById('edit-link-category').value,
+        icon: document.getElementById('edit-link-icon').value,
+        featured: document.getElementById('edit-link-featured').checked
+      };
+
+      if (id) {
+        const idx = appState.links.findIndex(l => l.id === id);
+        if (idx !== -1) appState.links[idx] = payload;
+      } else {
+        appState.links.unshift(payload);
+      }
+
+      saveAppState();
+      renderLinksGrid();
+      closeLinkModal();
+      showDynamicIsland(id ? 'Đã lưu thay đổi thẻ!' : 'Đã thêm thẻ liên kết mới!', 'emerald');
+    }
+
+    function deleteLinkItem(id) {
+      appState.links = appState.links.filter(l => l.id !== id);
+      saveAppState();
+      renderLinksGrid();
+      showDynamicIsland('Đã xóa thẻ liên kết', 'rose');
+    }
+
+    /* JSON Import / Export / Reset */
+    function exportJsonConfig() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mininoss-hub-config.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showDynamicIsland('Đã xuất cấu hình JSON!', 'sky');
+    }
+
+    function triggerImportJson() {
+      document.getElementById('json-file-input').click();
+    }
+
+    function handleJsonFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.profile && Array.isArray(parsed.links)) {
+            appState = parsed;
+            saveAppState();
+            renderProfile();
+            renderLinksGrid();
+            showDynamicIsland('Đã nhập dữ liệu JSON thành công!', 'emerald');
+          } else {
+            showDynamicIsland('File JSON không đúng định dạng!', 'rose');
+          }
+        } catch (err) {
+          showDynamicIsland('Lỗi đọc file JSON!', 'rose');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function resetDefaultData() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveAppState();
+      renderProfile();
+      renderLinksGrid();
+      showDynamicIsland('Đã khôi phục dữ liệu mặc định!', 'amber');
+    }
+
+    /* 12. INITIALIZATION */
+    document.addEventListener('DOMContentLoaded', () => {
+      hydrateStaticIcons();
+      document.getElementById('theme-icon-wrap').innerHTML = SVG_ICONS.sun;
+      document.getElementById('audio-play-icon').innerHTML = SVG_ICONS.play;
+
+      renderProfile();
+      renderMusicPills();
+      updateAdminUiState();
+      updateLiveClock();
+      setInterval(updateLiveClock, 15000);
+
+      // Attach specular glare physics to static glass panels
+      document.querySelectorAll('.liquid-glass').forEach(el => {
+        el.addEventListener('pointermove', (e) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        }, { passive: true });
+      });
+    });
+  </script>
+</body>
+</html>
